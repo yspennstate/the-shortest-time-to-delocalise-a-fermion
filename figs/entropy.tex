@@ -1,0 +1,11 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[xlabel={$Jt$},ylabel={entropy gained},legend pos=north west]
+\addplot[black,dashed] coordinates {(0,0) (22.627,59.984) (45.254,119.97) (67.881,179.95) (90.509,239.94) (113.14,299.92) (135.76,359.9) (158.39,419.89) (181.02,479.87) (203.64,539.86) (226.27,599.84) (248.9,659.82) (271.53,719.81)};
+\addplot[only marks,blue] coordinates {(0,0) (22.627,59.796) (45.254,119.59) (67.881,179.39) (90.509,239.19) (113.14,298.98) (135.76,358.78) (158.39,418.58) (181.02,478.38) (203.64,538.18) (226.27,597.97) (248.9,657.77) (271.53,717.57)};
+\addplot[thick,orange] coordinates {(0,0) (22.627,48.859) (45.254,97.719) (67.881,146.58) (90.509,195.44) (113.14,244.3) (135.76,293.16) (158.39,342.01) (181.02,390.87) (203.64,439.73) (226.27,488.59) (248.9,537.45) (271.53,586.31)};
+\addplot[thick,red] coordinates {(0,0) (22.627,39.939) (45.254,79.878) (67.881,119.82) (90.509,159.76) (113.14,199.69) (135.76,239.63) (158.39,279.57) (181.02,319.51) (203.64,359.45) (226.27,399.39) (248.9,439.33) (271.53,479.27)};
+\legend{bound $4\lambda_{\mathrm L} Jt$,packet on the graph,weak splitting,butterfly}
+\end{axis}
+\end{tikzpicture}
+\caption{Entropy of the weights of the modes against time: the packet on the graph, the bound of \cref{lem:rate}, and the leading rates of the two circuits.}\label{fig:entropy}\end{figure}

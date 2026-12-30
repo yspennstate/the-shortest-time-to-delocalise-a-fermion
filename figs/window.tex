@@ -1,0 +1,15 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=9mm,y=9mm,>=Stealth]
+\draw[->] (-0.5,0)--(12.5,0) node[right]{$u$};
+\fill[blue!10] (1,0) rectangle (11,1.1); \fill[blue!25] (3,0) rectangle (9,0.8);
+\node[font=\footnotesize] at (2,0.55){window}; \node[font=\footnotesize] at (6,0.4){bulk};
+\draw (6,0.05)--(6,-0.1) node[below,font=\footnotesize]{$ct$};
+\draw (1,0.05)--(1,-0.1) node[below,font=\footnotesize]{$ct-X$};
+\draw (11,0.05)--(11,-0.1) node[below,font=\footnotesize]{$ct+X$};
+\node[circle,fill,inner sep=1.6pt,label=above:{\footnotesize $a$}] (a) at (5.2,1.5){};
+\node[circle,fill,inner sep=1.6pt,label=above:{\footnotesize partners $b$}] (b) at (7.6,1.5){};
+\node[circle,fill,inner sep=1.6pt,label=above:{\footnotesize partners $c$}] (c) at (2.8,1.5){};
+\draw[->,thick] (a) to[bend left=25] node[above,font=\footnotesize]{$+L$} (b);
+\draw[->,thick] (c) to[bend left=25] node[above,font=\footnotesize]{$+L$} (a);
+\end{tikzpicture}
+\caption{A mode $a$ in the bulk sends to all modes within $h$ of $u_a+L$ and receives from all modes within $h$ of $u_a-L$. Modes near the edge of the window miss some partners; they carry little weight.}\label{fig:window}\end{figure}

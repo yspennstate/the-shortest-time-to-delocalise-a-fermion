@@ -1,0 +1,9 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[xlabel={half width $W$},ylabel={error},legend pos=north east,xtick={12,22,42,84},log ticks with fixed point]
+\addplot[thick,blue,mark=*] coordinates {(12,0.76589) (16,0.5305) (22,0.26918) (30,0.11364) (42,0.042014) (60,0.014453) (84,0.0052706)};
+\addplot[black,dashed] coordinates {(12,4.1667) (16,1.7578) (22,0.67618) (30,0.26667) (42,0.097182) (60,0.033333) (84,0.012148)};
+\legend{computed,bound $18D/W^3$}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{The error after a distance $D=400$ against the width. It falls like $W^{-3}$ and stays below the bound of \cref{lem:wave}.}\label{fig:errorwidth}\end{figure}

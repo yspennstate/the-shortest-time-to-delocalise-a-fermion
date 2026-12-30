@@ -1,0 +1,13 @@
+identity, largest relative difference: 2.02e-15
+lambda_L = 0.66274342
+k = 0.010  Lambda/lambda_L = 1.000024  <= 1 + 4k^2 = 1.000400  (excess/k^2 = 0.240)
+k = 0.100  Lambda/lambda_L = 1.002408  <= 1 + 4k^2 = 1.040000  (excess/k^2 = 0.241)
+k = 0.200  Lambda/lambda_L = 1.009754  <= 1 + 4k^2 = 1.160000  (excess/k^2 = 0.244)
+k = 0.333  Lambda/lambda_L = 1.027924  <= 1 + 4k^2 = 1.444444  (excess/k^2 = 0.251)
+Lambda(1) = 1.000000
+order  0.55  bound 3.25845  largest random 3.25845  one tuned pair 3.25845
+order  0.75  bound 2.72500  largest random 2.72500  one tuned pair 2.72500
+order  1.00  bound 2.65097  largest random 2.65092  one tuned pair 2.65097
+order  1.50  bound 2.72500  largest random 2.72490  one tuned pair 2.72500
+order  3.00  bound 3.00000  largest random 2.99998  one tuned pair 3.00000
+order 10.00  bound 3.47754  largest random 3.47735  one tuned pair 3.47754

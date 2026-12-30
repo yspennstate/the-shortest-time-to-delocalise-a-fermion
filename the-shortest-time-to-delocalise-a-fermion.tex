@@ -1,0 +1,759 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx,xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{longtable}
+\usepackage{array}
+\hypersetup{pdftitle={The shortest time to delocalise a fermion},pdfauthor={Yitzchak Shmalo}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\DeclareMathOperator{\artanh}{artanh}
+\newcommand{\lL}{\lambda_{\mathrm L}}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\pgfplotsset{every axis/.append style={width=0.66\linewidth,height=0.4\linewidth,
+  tick label style={font=\footnotesize},label style={font=\small},legend style={font=\footnotesize,draw=none}}}
+
+\title{\LARGE\bfseries The shortest time to delocalise a fermion}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of
+Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research
+partnership with Axia (BRAG Research Partnership).}}
+\date{26 December 2026}
+\pagestyle{plain}
+
+\ifdefined\pdflinkmargin\pdflinkmargin=0pt\relax\fi
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A single particle, or a single Majorana operator under a quadratic Hamiltonian, sits on one of $n$ modes. Any
+pair of modes may be coupled, with couplings that change in time, but the total strength of the couplings at
+one mode is at most $2J$. How soon can it be spread so thinly that no $m$ modes hold more than a small part of
+it? The answer is $(\log m+O((\log m)^{1/3}))/(4\lL J)$, where $\lL=0.66274\ldots$ is the Laplace limit constant,
+for every fraction $\varepsilon$, provided there are $m\,e^{C(\log m)^{1/3}}$ modes. The lower bound comes from a
+sharp bound on the rate at which the R\'enyi entropies of the weights can change. The upper bound uses a simple
+graph: layers of modes whose sizes grow by a factor of about $11$, each layer joined completely to the next. On it
+the particle obeys a wave equation on a line, and once a smooth packet has been prepared the couplings need never
+change again. Even the preparation can be dropped: one fixed
+network, started at one mode, does the same if the couplings of that mode are weakened and there are
+$m\,e^{C(\log m)^{1/3}\log\log m}$ modes. A wave prepared on a tree in which every mode has $11$ children moves at a
+rate within three parts in ten million of the best. The optimal time $0.377\,(\log m)/J$ is shorter than the $0.567\,(\log m)/J$ of the butterfly circuit of
+balanced splitters and the $0.463\,(\log m)/J$ of repeated weak splitting.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Sekino and Susskind \cite{SS} proposed that the fastest scramblers in nature need a time logarithmic in their
+size, and that black holes are of this kind. For interacting systems the lower bounds of this type
+\cite{LSHOH,CL} and the fastest known circuits do not meet. Here we look at the simplest case, one particle on a
+complete graph, and find the constant exactly.
+
+\paragraph{Earlier work.} Lashkari, Stanford, Hastings, Osborne and Hayden \cite{LSHOH} proved a logarithmic lower bound for
+spin models in which every pair of spins interacts weakly, and Chen and Lucas \cite{CL} bounded operator growth on
+general graphs. These results give the order $\log n$ and not the constant. For one particle an elementary argument
+gives a constant: the sum $\sum_a|\psi_a|$ grows at most like $e^{2Jt}$, and a spread state needs it to be of order
+$\sqrt m$, so the time is at least $(\log m)/(4J)$. This is not sharp: a pair of modes reaches that rate only when one of its two amplitudes is negligible. The
+constant $\lL$ is known from two systems: D\"ur, Vidal, Cirac, Linden and Popescu \cite{DVCLP} found it in the largest
+rate at which two interacting qubits create entanglement, and Bennett, Harrow, Leung and Smolin \cite{BHLS} showed that
+with free ancillas and many copies the best instantaneous rate can be kept up on average. Neither result applies to one
+particle shared among many modes, which has no ancillas and no copies. Walks on layered graphs and trees reduce to
+walks on a line, as used by Childs, Cleve, Deotto, Farhi, Gutmann and Spielman \cite{CCDFGS}, and the ballistic front of
+a walk on a Cayley tree is known \cite{DJW}. What is new here is that the number of children can be chosen so that all
+coupled pairs are at their best point, all at once, and that no evolution does better.
+
+We prove that the shortest time is $(\log m)/(4\lL J)$ up to a term of order $(\log m)^{1/3}$, from both sides.
+
+The idea is short. A coupled pair of modes gains entropy fastest at one particular ratio of their weights,
+about $1$ to $11$ (\cref{lem:rate}). So give each mode about eleven partners in a next layer. A packet that is smooth
+along the layers then has every coupled pair near that ratio, and it moves without changing shape. If each layer is
+$d$ times the size of the one before, the logarithm of the number of modes the packet occupies grows at the rate
+\[
+ 4J\,\frac{\sqrt d\,\log d}{d+1},\qquad\text{which is largest at }d=11.016\ldots,\text{ where it equals }4\lL J .
+\]
+\Cref{sec:lower} proves the lower bound, \cref{sec:circuits} computes what two natural circuits reach,
+\cref{sec:wave} proves the upper bound, \cref{sec:static} proves it with couplings that never change,
+\cref{sec:fixed} treats the plain tree,
+\cref{sec:check} tests both numerically, and \cref{sec:open} lists what we do not know.
+
+\leavevmode\phantomsection\label{nt:n}There are $n$ modes. \leavevmode\phantomsection\label{nt:psi}The state is a
+real unit vector $\psi(t)\in\mathbb R^n$ with
+\begin{equation}\label{eq:motion}
+ \dot\psi=A(t)\psi,\qquad A^{\mathsf T}=-A,\qquad \sum_b|A_{ab}(t)|\le 2J \quad\text{for every }a,
+\end{equation}
+\leavevmode\phantomsection\label{nt:A}where $A$ is piecewise continuous and $J>0$. We start from $\psi(0)=e_1$
+and write \leavevmode\phantomsection\label{nt:p}$p_a=\psi_a^2$. For fermions, $\gamma_a$ Majorana operators and
+$H(t)$ quadratic, the observable $\gamma_1$ stays linear, $O(t)=\sum_a\psi_a(t)\gamma_a$, and
+\cref{eq:motion} is its equation of motion; $J$ is then the incident strength of $H$. The same equations,
+with imaginary couplings, describe one photon in a programmable network of couplers. \Cref{sec:lower} treats all complex couplings.
+
+\leavevmode\phantomsection\label{nt:spread}Call $\psi$ \emph{$(m,\varepsilon)$-spread} if every set of $m$
+modes carries at most $\varepsilon$ of the weight, $\sum_{a\in E}p_a\le\varepsilon$ whenever $|E|=m$
+(\cref{fig:bars}).
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[ybar,bar width=4pt,ymin=0,ymax=1.05,xlabel={mode $a$},ylabel={$p_a$},width=0.46\linewidth]
+\addplot coordinates {(1,1)(2,0)(3,0)(4,0)(5,0)(6,0)(7,0)(8,0)(9,0)(10,0)(11,0)(12,0)(13,0)(14,0)(15,0)(16,0)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[ybar,bar width=4pt,ymin=0,ymax=0.2,xlabel={mode $a$},ylabel={$p_a$},width=0.46\linewidth]
+\addplot coordinates {(1,.085)(2,.07)(3,.055)(4,.09)(5,.05)(6,.065)(7,.04)(8,.075)(9,.06)(10,.08)(11,.045)(12,.07)(13,.055)(14,.06)(15,.05)(16,.05)};
+\end{axis}
+\end{tikzpicture}
+\caption{The start and, schematically, a spread state: no small set of modes holds much of the weight.}
+\label{fig:bars}\end{figure}
+
+\begin{theorem}\label{thm:main}
+Let $\varepsilon\in(0,1)$. There are \leavevmode\phantomsection\label{nt:C}constants $C$ and $m_0$, depending only on $\varepsilon$, such that the following
+holds for $m\ge m_0$.
+\begin{enumerate}
+\item[(a)] \leavevmode\phantomsection\label{nt:T}If an evolution \cref{eq:motion} is $(m,\varepsilon)$-spread at time $T$, then
+$\displaystyle T\ge\frac{\log m-C(\log m)^{1/3}}{4\lL J}$.
+\item[(b)] If $n\ge m\,e^{C(\log m)^{1/3}}$, some evolution \cref{eq:motion} is
+$(m,\varepsilon)$-spread at a time
+\[
+ T\le\frac{\log m+C(\log m)^{1/3}}{4\lL J},
+\]
+and its couplings do not change after a time $C(\log m)^{1/3}/J$.
+\item[(c)] If $n\ge m\,e^{C(\log m)^{1/3}\log\log m}$, some evolution \cref{eq:motion} whose couplings never change
+is $(m,\varepsilon)$-spread at a time
+\[
+ T\le\frac{\log m+C(\log m)^{1/3}}{4\lL J}.
+\]
+\end{enumerate}
+Here $\lL$ is the Laplace limit constant $0.66274\ldots$.
+\end{theorem}
+
+So the shortest time is $(\log m)/(4\lL J)=0.3772\ldots(\log m)/J$ to leading order whatever $\varepsilon$ is. For
+example, a million times more modes cost $0.3772\log 10^6=5.2$ more units of $1/J$. The
+spreading therefore has a cutoff: by part (a), a little before that time every evolution still keeps almost all the
+weight on $m$ modes. \Cref{fig:numberline} compares this with two circuits.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=340mm,y=12mm]
+\draw[->] (0.32,0)--(0.62,0) node[right]{$JT/\log m$};
+\foreach \v/\t/\h in {0.3772/{optimum $1/(4\lL)$}/0.9,0.4631/{weak splitting}/0.5,0.5665/{butterfly}/0.9}{
+ \draw (\v,0)--(\v,\h) node[above,font=\footnotesize,align=center]{\t\\$\v$};}
+\fill[gray!35] (0.32,-0.08) rectangle (0.3772,0.08);
+\node[below,font=\footnotesize] at (0.348,-0.1){impossible};
+\end{tikzpicture}
+\caption{Time in units of $(\log m)/J$ needed by two circuits, and the optimum. No evolution is faster than the grey edge.}\label{fig:numberline}\end{figure}
+
+\section{The lower bound}\label{sec:lower}
+This section bounds how fast an entropy of the weights can grow and deduces the first part of \cref{thm:main}.
+\leavevmode\phantomsection\label{nt:S}Let $S(p)=-\sum_ap_a\log p_a$. \leavevmode\phantomsection\label{nt:g}For
+$0<r\le1$ put
+\[
+ g(r)=\frac{4r\log(1/r)}{1+r^2}.
+\]
+
+\begin{lemma}\label{lem:rate}
+$\max_rg(r)=2\lL$, and along \cref{eq:motion} $\dot S\le4\lL J$.
+\end{lemma}
+\begin{proof}
+\leavevmode\phantomsection\label{nt:xi}With $r=\tan\varphi$ and $\xi=\cos2\varphi$ one has
+$g=2\sqrt{1-\xi^2}\,\artanh\xi$, which is largest where $\xi\artanh\xi=1$; there
+$\sqrt{1-\xi^2}\artanh\xi=\sqrt{1-\xi^2}/\xi$, and $z=\sqrt{1-\xi^2}/\xi$ solves
+$ze^{\sqrt{1+z^2}}=1+\sqrt{1+z^2}$, the equation defining $\lL$. Next,
+\[
+ \dot S=-\sum_a\dot p_a\log p_a=\sum_{a<b}2A_{ab}\psi_a\psi_b\,(\log p_b-\log p_a).
+\]
+For a pair with $p_b=r^2p_a\le p_a$ the term is at most $4|A_{ab}|\,p_a\,r\log(1/r)=|A_{ab}|(p_a+p_b)\,g(r)$.
+Hence $\dot S\le2\lL\sum_{a<b}|A_{ab}|(p_a+p_b)=2\lL\sum_ap_a\sum_b|A_{ab}|\le4\lL J$.
+\end{proof}
+
+The entropy gives (a) with the factor $1-\varepsilon$. To remove it, and to get the second term, we follow R\'enyi
+entropies of orders near $1$. \leavevmode\phantomsection\label{nt:F}For $q>0$ put $F=\sum_ap_a^q$ and, for $q\ne1$,
+$S_q=(\log F)/(1-q)$. \leavevmode\phantomsection\label{nt:Lam}Write $\zeta=1/q-1$ and, for $|\zeta|\le1$,
+\[
+ \Lambda(\zeta)=\max_{y\ge0}\frac{\sinh(\zeta y)}{\zeta\cosh y},\qquad\Lambda(0)=\max_{y\ge0}\frac{y}{\cosh y}=\lL .
+\]
+
+\begin{lemma}\label{lem:power}
+Let $q>\frac12$, $q\ne1$. Along \cref{eq:motion}, $|\dot S_q|\le4J\,\Lambda(1/q-1)$. Equality holds for two modes at a
+suitable ratio of their weights. If $|\zeta|\le\frac13$ then $\Lambda(\zeta)\le\lL+2\zeta^2$.
+\end{lemma}
+\begin{proof}
+Put $\omega=1-q$, so that $\zeta=\omega/(1-\omega)$. One has
+$\dot F=(1-\omega)\sum_{a<b}2A_{ab}\psi_a\psi_b\,(p_a^{-\omega}-p_b^{-\omega})$. For a pair with $p_b=r^2p_a\le p_a$ the
+term is at most $2(1-\omega)|A_{ab}|\,r\,p_a^{q}\,|r^{-2\omega}-1|$, and $p_a^q+p_b^q=p_a^q(1+r^{2q})$. Put
+$y=(1-\omega)\log(1/r)$. A short computation gives the identity
+\[
+ (1-\omega)\,\frac{2r\,|r^{-2\omega}-1|}{1+r^{2-2\omega}}=2|\omega|\,\frac{\sinh(\zeta y)}{\zeta\cosh y}.
+\]
+So the term is at most $2|\omega|\,\Lambda(\zeta)\,|A_{ab}|(p_a^q+p_b^q)$, the sum over pairs is at most
+$4J|\omega|\,\Lambda(\zeta)F$, and $\dot S_q=\dot F/(\omega F)$. For two modes with $A_{12}=2J$ and $y$ at the maximum
+every step is an equality. For the last claim use $\sinh z\le z+\frac{z^3}{6}\cosh z$ with $z=\zeta y$, and
+$\cosh(\zeta y)/\cosh y\le2e^{-2y/3}$. This gives $\Lambda(\zeta)\le\lL+\frac{\zeta^2}{3}\max_y y^3e^{-2y/3}\le\lL+2\zeta^2$.
+\end{proof}
+
+The bound is the same for $\zeta$ and $-\zeta$, that is, for the orders $q$ and $q/(2q-1)$. At $\zeta=0$ it is
+\cref{lem:rate}; at $q=2$ it is $2\sqrt2\,J$; at $q=\frac12$ and $q=\infty$ it is $4J$; and below $q=\frac12$ there is no
+bound. The function $\Lambda$ also appears as the largest rate, per unit of interaction strength, of the R\'enyi
+entanglement of two systems, in a submission to an open repository that has not been refereed \cite{Titov}.
+
+\begin{proof}[Proof of \cref{thm:main}(a)]
+The $m$ largest weights add up to at most $\varepsilon$, so each of the other weights is at most $\varepsilon/m$, and
+these others add up to at least $1-\varepsilon$. Take $q=1-\omega$ with $0<\omega<\frac14$. Then
+$F\ge(1-\varepsilon)(m/\varepsilon)^\omega$ at time $T$, while $F=1$ at the start. By \cref{lem:power}, $\log F$ grows at
+most at the rate $4J\omega\,\Lambda(\omega/(1-\omega))$. Hence
+\[
+ T\ge\frac{\log(m/\varepsilon)+\omega^{-1}\log(1-\varepsilon)}{4J\,\Lambda(\omega/(1-\omega))},
+\]
+which holds for every $m$. Now take $\omega=(\log m)^{-1/3}$ and use $\Lambda(\zeta)\le\lL+2\zeta^2$.
+\end{proof}
+
+\paragraph{Every quantum walk.} \leavevmode\phantomsection\label{nt:Hq}The bound holds for a larger class. Let
+$\mathrm i\dot\psi=H(t)\psi$ with $\psi\in\mathbb C^n$, $H$ Hermitian, $\sum_{b\ne a}|H_{ab}|\le2J$, and arbitrary real
+energies on the diagonal, and put $p_a=|\psi_a|^2$. The diagonal does not enter $\dot p$, and
+$\dot S=\sum_{a<b}2\,\mathrm{Im}\bigl(\overline{\psi_a}H_{ab}\psi_b\bigr)(\log p_b-\log p_a)$, whose terms obey the same
+estimate as above, and the same is true for $F$. So \cref{lem:rate,lem:power} and \cref{thm:main}(a) hold as
+stated. Since \cref{eq:motion} is the case
+$H=\mathrm iA$, \cref{thm:main}(b) applies too: among all continuous-time quantum walks on at least $me^{C(\log m)^{1/3}}$ sites, with $C$ as in
+\cref{thm:main}(b) and with time-dependent
+Hermitian generators whose off-diagonal row sums are at most $2J$, the shortest time to delocalise a walker over $m$
+sites is $(\log m)/(4\lL J)$ to leading order.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[domain=0.005:1,samples=160,xlabel={weight amplitude ratio $r$},ylabel={$g(r)$},ymin=0,ymax=1.55]
+\addplot[thick,blue]{4*x*ln(1/x)/(1+x*x)};
+\addplot[dashed] coordinates {(0,1.3255)(1,1.3255)};
+\addplot[only marks] coordinates {(0.3013,1.3255)};
+\node[font=\footnotesize,anchor=south west] at (axis cs:0.32,1.33){$2\lL$ at $r=0.3013$};
+\end{axis}
+\end{tikzpicture}
+\caption{The entropy rate of one coupled pair, per unit of coupling and of weight.}\label{fig:g}\end{figure}
+
+\leavevmode\phantomsection\label{nt:r}A pair gains entropy fastest when the two amplitudes are in the ratio $r_*=0.3013\ldots$, so the two weights are
+in the ratio $\rho=r_*^2=0.0908$. To meet the bound, nearly all the weight has to sit in pairs of this kind at
+nearly all times (\cref{fig:g}).
+
+\Cref{fig:pairangle,fig:robust} show the same pair along one rotation and how sharp the optimum is.
+
+\input{figs/pairangle}
+\input{figs/robust}
+
+\section{Two circuits that fall short}\label{sec:circuits}
+\paragraph{Butterfly.} \leavevmode\phantomsection\label{nt:k}Split mode $1$ equally into two, then each of these
+into two, and so on (\cref{fig:butterfly}). Each round is a rotation by $\pi/4$, lasting $\pi/(8J)$, and after
+$k$ rounds $2^k$ modes carry $2^{-k}$ each. It reaches $(m,\varepsilon)$-spread at
+$T=(1+o(1))\,\pi\log_2m/(8J)=0.567\,(\log m)/J$.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=18mm,y=5.5mm]
+\foreach \y in {0,...,7}{\draw[gray!60] (0,\y)--(3.3,\y);}
+\foreach \a/\b/\c in {0/4/0.5,0/2/1.5,4/6/1.5,0/1/2.5,2/3/2.5,4/5/2.5,6/7/2.5}{
+ \draw[thick] (\c,\a)--(\c,\b); \fill (\c,\a) circle(1.5pt); \fill (\c,\b) circle(1.5pt);}
+\node[left,font=\footnotesize] at (0,0){mode $1$};
+\node[font=\footnotesize] at (0.5,-1){round 1};
+\node[font=\footnotesize] at (1.5,-1){round 2};
+\node[font=\footnotesize] at (2.5,-1){round 3};
+\end{tikzpicture}
+\caption{The butterfly: balanced splitters on fresh modes.}\label{fig:butterfly}\end{figure}
+
+\paragraph{Weak splitting.} \leavevmode\phantomsection\label{nt:theta}Rotate by a smaller angle $\theta$
+instead, again each occupied mode with a fresh one (\cref{fig:tree}). \leavevmode\phantomsection\label{nt:s}Put
+$s=\sin^2\theta$. After $k$ rounds there are $2^k$ modes and $\binom kj$ of them carry
+$s^j(1-s)^{k-j}$. \leavevmode\phantomsection\label{nt:H}By the law of large numbers almost all the weight
+sits on modes with weight $e^{-k(\mathsf h(s)+o(1))}$, where
+$\mathsf h(s)=-s\log s-(1-s)\log(1-s)$. So the state is $(m,\varepsilon)$-spread once
+$k\,\mathsf h(s)\ge\log m+C\sqrt k$, at time $k\theta/(2J)$, provided $n\ge2^k$. The time constant is
+$\theta/(2\mathsf h(\sin^2\theta))$. It is smallest near $\theta=0.476$, where it equals $0.4631$, so weak
+splitting beats balanced splitting (\cref{fig:chord}). It still loses to \cref{thm:main}, because a fresh mode
+starts at weight ratio $0$ and passes through the ratio $\rho$ only once.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[level distance=11mm,
+ level 1/.style={sibling distance=50mm},level 2/.style={sibling distance=25mm},
+ level 3/.style={sibling distance=12.5mm},every node/.style={font=\scriptsize,circle,draw,inner sep=1.5pt}]
+\node{$1$}
+ child{node{$c$} child{node{$c^2$} child{node{$c^3$}} child{node{$c^2s$}}}
+                 child{node{$cs$} child{node{$c^2s$}} child{node{$cs^2$}}}}
+ child{node{$s$} child{node{$cs$} child{node{$c^2s$}} child{node{$cs^2$}}}
+                 child{node{$s^2$} child{node{$cs^2$}} child{node{$s^3$}}}};
+\end{tikzpicture}
+\caption{Weights after three rounds of weak splitting, with $c=1-s$. Depth in this picture is time.}
+\label{fig:tree}\end{figure}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[domain=0.02:0.785,samples=120,xlabel={angle per round $\theta$},ylabel={entropy per unit $Jt$},
+  ymin=0,ymax=3,legend pos=south east]
+\addplot[thick,blue]{2*(-(sin(deg(x))^2)*ln(sin(deg(x))^2)-(cos(deg(x))^2)*ln(cos(deg(x))^2))/x};
+\addplot[dashed,red,domain=0:0.8]{2.651};
+\legend{weak splitting,$4\lL$}
+\end{axis}
+\end{tikzpicture}
+\caption{Entropy gained per unit time by rounds of splitting with angle $\theta$, against the bound of
+\cref{lem:rate}. The point $\theta=\pi/4$ is the butterfly.}\label{fig:chord}\end{figure}
+
+\Cref{fig:chordline,fig:constant} show what one repeated split can earn, and \cref{fig:concentrate}
+the concentration of the weights used above.
+
+\input{figs/chordline}
+\input{figs/constant}
+\input{figs/concentrate}
+
+\section{A wave on a layered graph}\label{sec:wave}
+This section builds a graph which carries a packet at the largest speed, and proves the second part of \cref{thm:main}.
+\paragraph{The graph.} \leavevmode\phantomsection\label{nt:ell}Arrange modes in layers $\ell=0,1,\dots,K$ with
+\leavevmode\phantomsection\label{nt:N}$N_\ell$ modes in layer $\ell$ and $N_0=1$. Join every mode of layer $\ell$ to
+every mode of layer $\ell+1$ with the same coupling,
+\leavevmode\phantomsection\label{nt:hl}$A_{ba}=-A_{ab}=h_\ell/\sqrt{N_\ell N_{\ell+1}}$ for $a$ in layer $\ell$ and
+$b$ in layer $\ell+1$, and use no other couplings (\cref{fig:layers}). The numbers $h_\ell$ are real and may depend on
+time.
+
+\input{figs/layers}
+
+\begin{lemma}\label{lem:line}
+\leavevmode\phantomsection\label{nt:phi}If $\psi_a=\phi_\ell/\sqrt{N_\ell}$ for every mode $a$ of every layer $\ell$ at
+one time, this stays so, and
+\begin{equation}\label{eq:line}
+ \dot\phi_\ell=h_{\ell-1}\phi_{\ell-1}-h_\ell\phi_{\ell+1},
+\end{equation}
+where missing terms are zero. Layer $\ell$ carries the weight $\phi_\ell^2$, and the row sum of $|A|$ at one of its
+modes is $|h_\ell|\sqrt{N_{\ell+1}/N_\ell}+|h_{\ell-1}|\sqrt{N_{\ell-1}/N_\ell}$.
+\end{lemma}
+\begin{proof}
+A mode of layer $\ell$ has $N_{\ell-1}$ partners below and $N_{\ell+1}$ above. Hence
+\[
+ (A\psi)_a=N_{\ell-1}\frac{h_{\ell-1}}{\sqrt{N_{\ell-1}N_\ell}}\,\frac{\phi_{\ell-1}}{\sqrt{N_{\ell-1}}}
+ -N_{\ell+1}\frac{h_\ell}{\sqrt{N_\ell N_{\ell+1}}}\,\frac{\phi_{\ell+1}}{\sqrt{N_{\ell+1}}}
+ =\frac{h_{\ell-1}\phi_{\ell-1}-h_\ell\phi_{\ell+1}}{\sqrt{N_\ell}},
+\]
+which is the same for all modes of the layer. The row sums are read off in the same way.
+\end{proof}
+
+\paragraph{Why about eleven.} \leavevmode\phantomsection\label{nt:d}Suppose $N_\ell=d^\ell$ and \leavevmode\phantomsection\label{nt:h}all $h_\ell=h$. The
+largest $h$ that the row sums allow is $h=2J\sqrt d/(d+1)$. A packet of $\phi$ which varies slowly in $\ell$ moves at
+the speed $2h$, in layers per unit time (\cref{fig:dispersion}). A mode of layer $\ell$ carries weight of order
+$d^{-\ell}$, so a packet at layer $\ell$ is spread over about $d^\ell$ modes, and the logarithm of this number grows at
+the rate
+\leavevmode\phantomsection\label{nt:kd}
+\[
+ 2h\log d=4J\kappa_d,\qquad\kappa_d=\frac{\sqrt d\,\log d}{d+1}.
+\]
+With $d=e^{2y}$ this is $\kappa_d=y/\cosh y$, whose largest value is $\lL$. So the best $d$ is $1/\rho=11.016\ldots$,
+and there the graph gives the rate $4\lL J$ of the lower bound (\cref{fig:ratefamily}). At this $d$ two coupled
+modes have amplitudes in the ratio $1/\sqrt d=r_*$: every coupled pair is in the best state of \cref{lem:rate}.
+
+\input{figs/ratefamily}
+\input{figs/dispersion}
+
+\begin{lemma}\label{lem:wave}
+\leavevmode\phantomsection\label{nt:ell0}Let $\ell_0\ge1$, let $h_\ell=h$ for $\ell\ge\ell_0-1$ and $h_\ell=0$ for
+smaller $\ell$, \leavevmode\phantomsection\label{nt:W}let $W\ge3$ be an integer and
+\leavevmode\phantomsection\label{nt:f}
+\[
+ f(x)=\sqrt{\frac{64}{35W}}\,\cos^4\frac{\pi x}{2W}\quad(|x|<W),\qquad f(x)=0\quad(|x|\ge W).
+\]
+\leavevmode\phantomsection\label{nt:tphi}Put $\tilde\phi_\ell(t)=f(\ell-\ell_0-W-2ht)$. Then
+$\sum_\ell\tilde\phi_\ell(t)^2=1$ at every time, the sum being over all integers. \leavevmode\phantomsection\label{nt:D}Let $D\ge0$, let
+\leavevmode\phantomsection\label{nt:K}$K\ge\ell_0+D+2W+1$, and let $\phi$ solve \cref{eq:line} with
+$\phi(0)=\tilde\phi(0)$. Then
+\leavevmode\phantomsection\label{nt:err}$\norm{\phi(t)-\tilde\phi(t)}\le18DW^{-3}$ for $0\le2ht\le D$.
+\end{lemma}
+\begin{proof}
+The function $\cos^8(\pi x/2W)=2^{-4}(1+\cos(\pi x/W))^4$ is a combination of the cosines of $j\pi x/W$ with
+$0\le j\le4$. Over $2W$ consecutive integers, shifted by any real number, the terms with $j\ne0$ add to zero since
+$0<j<2W$, and the constant term is $35/128$. This gives $\sum_\ell\tilde\phi_\ell^2=1$.
+
+The function $f$ has three continuous derivatives and $|f'''|\le\sqrt{64/(35W)}\,(3\pi^3/2)\,W^{-3}$. Write
+$x=\ell-\ell_0-W-2ht$. \leavevmode\phantomsection\label{nt:R}The amount by which $\tilde\phi$ misses \cref{eq:line} is
+\[
+ R_\ell=\dot{\tilde\phi}_\ell-h_{\ell-1}\tilde\phi_{\ell-1}+h_\ell\tilde\phi_{\ell+1}
+ =h\bigl(f(x+1)-f(x-1)-2f'(x)\bigr).
+\]
+This holds in every layer, because $\tilde\phi$ vanishes below layer $\ell_0$ and in layer $K$, so that the couplings
+which are switched off, or absent, multiply zero. By Taylor's formula $|R_\ell|\le(h/3)\max|f'''|$, and $R_\ell=0$
+unless $|x|<W+1$, which happens in at most $2W+2$ layers. Hence $\norm R\le35hW^{-3}$. The exact motion is orthogonal,
+so $\norm{\phi-\tilde\phi}$ grows no faster than $\norm R$, and $35htW^{-3}\le18DW^{-3}$.
+\end{proof}
+
+\Cref{fig:bump,fig:travel,fig:overlay} show the packet and its motion, and \cref{fig:errorscale,fig:errorwidth} the
+size of the error.
+
+\input{figs/bump}
+\input{figs/travel}
+\input{figs/overlay}
+\input{figs/errorscale}
+\input{figs/errorwidth}
+
+\begin{proof}[Proof of \cref{thm:main}(b)]
+\leavevmode\phantomsection\label{nt:M}Put $M=\log m$, $d=1/\rho$, $N_\ell=\lceil d^\ell\rceil$ and
+$\ell_0=\lceil\log M/\log d\rceil+3$. \leavevmode\phantomsection\label{nt:delta}Let $\delta=d^{-(\ell_0-2)}$, which is
+at most $1/(dM)$, let $h=2J(1-\delta)/(\sqrt d+1/\sqrt d)$, and let
+\[
+ D=\Bigl\lceil\frac{\log(4m/\varepsilon)}{\log d}\Bigr\rceil-\ell_0,\qquad
+ W=\Bigl\lceil\Bigl(\frac{36D}{\sqrt\varepsilon}\Bigr)^{1/3}\Bigr\rceil,\qquad K=\ell_0+D+2W+1.
+\]
+Since $\ell_0=O(\log\log m)$, we may take $m_0$ so large that $D\ge0$ and $W\ge3$.
+
+\emph{Preparation.} We bring $e_1$ to $\psi_a=\tilde\phi_\ell(0)/\sqrt{N_\ell}$ by switching on one $h_\ell$ at a time,
+$\ell=0,1,2,\dots$, and switching it off before the next one is switched on, with $|h_\ell|=2J/\sqrt{d+1}$. The row sums are then at most $2J$, because
+$N_\ell\le N_{\ell+1}\le(d+1)N_\ell$. While $h_\ell$ acts, $(\phi_\ell,\phi_{\ell+1})$ rotates. If all the weight not
+yet placed, $r^2$, sits in layer $\ell$, we rotate until $\phi_\ell=\tilde\phi_\ell(0)$ and the rest
+$r^2-\tilde\phi_\ell(0)^2$ sits in layer $\ell+1$. This is possible since $\sum_{k\ge\ell}\tilde\phi_k(0)^2=r^2$, and at
+the end $\phi=\tilde\phi(0)$ exactly. \leavevmode\phantomsection\label{nt:tau0}There are at most $\ell_0+2W$ rotations,
+each lasting at most $\pi\sqrt{d+1}/(4J)$, so the preparation takes a time $\tau_0=O(M^{1/3}/J)$.
+
+\emph{Travel.} Now switch on $h_\ell=h$ for all $\ell\ge\ell_0-1$ and leave the couplings alone. In these layers
+$N_{\ell+1}/N_\ell\le d\,(1+d^{-\ell-1})$ and $N_{\ell-1}/N_\ell\le(1+d^{-(\ell-1)})/d$, so the row sum of
+\cref{lem:line} is at most $h(\sqrt d+1/\sqrt d)(1+\delta/2)\le2J$. \leavevmode\phantomsection\label{nt:T1}Run for the
+time $T_1=D/(2h)$.
+
+\emph{Finish.} By \cref{lem:wave} and the choice of $W$, $\norm{\phi-\tilde\phi}\le\sqrt\varepsilon/2$ at the end. The
+packet $\tilde\phi$ now vanishes in the layers $\ell\le\ell_0+D$, and $f^2\le1$. So each mode with
+$\tilde\phi_\ell\ne0$ has $\tilde\phi_\ell^2/N_\ell\le d^{-\ell}\le\varepsilon/(4m)$. \leavevmode\phantomsection\label{nt:E}Take
+any set $E$ of $m$ modes. The part of \leavevmode\phantomsection\label{nt:tpsi}$\tilde\psi_a=\tilde\phi_\ell/\sqrt{N_\ell}$ on $E$ has norm at most
+$\sqrt\varepsilon/2$, and $\norm{\psi-\tilde\psi}=\norm{\phi-\tilde\phi}$. Hence $\sum_{a\in E}\psi_a^2\le\varepsilon$
+(\cref{fig:weights,fig:entropy}).
+
+\emph{Count.} The number of modes is at most $\sum_{\ell\le K}N_\ell\le2d^K\le m\,e^{CM^{1/3}}$; any further modes are
+left uncoupled. Since $(\sqrt d+1/\sqrt d)/\log d=1/\lL$ and $D\log d\le M+\log(4d/\varepsilon)$,
+\[
+ T_1\le\frac{M+\log(4d/\varepsilon)}{4\lL J\,(1-\delta)}=\frac{M+O(1)}{4\lL J},
+\]
+and the total time is $\tau_0+T_1=(M+O(M^{1/3}))/(4\lL J)$ (\cref{fig:tconv}). So the evolution is
+$(m,\varepsilon)$-spread at the stated time, on the stated number of modes.
+\end{proof}
+
+\input{figs/weights}
+\input{figs/entropy}
+\input{figs/tconv}
+
+\section{From one mode, with couplings that never change}\label{sec:static}
+This section proves part (c) of \cref{thm:main}: the preparation can be dropped as well. One fixed network, started
+at one mode, is enough, provided the couplings of that mode are weakened.
+
+\paragraph{The network.} Put $d=1/\rho$ and \leavevmode\phantomsection\label{nt:bet}$\beta=\sqrt d+1/\sqrt d$. Take the
+layered graph of \cref{sec:wave} with $N_0=1$, $N_1=11$ and
+\[
+ N_{\ell+1}=\Bigl\lfloor\bigl(\beta\sqrt{N_\ell}-\sqrt{N_{\ell-1}}\bigr)^2\Bigr\rfloor ,
+\]
+so that $N_2=121$ and $N_3=1332$. \leavevmode\phantomsection\label{nt:al}Set $h_\ell=h=2J/\beta$ for $\ell\ge1$ and
+$h_0=a=h\sqrt\alpha$ with a number $\alpha\le1/2$ chosen below.
+
+\begin{lemma}\label{lem:sizes}
+Every row sum of $|A|$ is at most $2J$, and $d^\ell/2\le N_\ell\le2d^\ell$.
+\end{lemma}
+\begin{proof}
+\leavevmode\phantomsection\label{nt:sg}Put $\sigma_\ell=\sqrt{N_\ell}$. By construction
+$\sigma_{\ell+1}+\sigma_{\ell-1}\le\beta\sigma_\ell$, so by \cref{lem:line} the row sums in the layers $\ell\ge2$ are at
+most $h\beta=2J$; in the first two layers they are also below $h\beta$, since $a<h$.
+\leavevmode\phantomsection\label{nt:Del}Let $\Delta_\ell=\sigma_{\ell+1}-\sigma_\ell/\sqrt d$ and
+\leavevmode\phantomsection\label{nt:xl}$x_\ell=\beta\sigma_\ell-\sigma_{\ell-1}$. Since
+$x_\ell-1/x_\ell\le\sigma_{\ell+1}\le x_\ell$, we get
+$\sqrt d\,\Delta_{\ell-1}-1/x_\ell\le\Delta_\ell\le\sqrt d\,\Delta_{\ell-1}$, and $\Delta_0=\sqrt{11}-1/\sqrt d=3.015\ldots$.
+Suppose $\Delta_k\ge2.9\,d^{k/2}$ for all $k<\ell$. Then
+$x_\ell=\sigma_\ell/\sqrt d+\sqrt d\,\Delta_{\ell-1}\ge2.9\,d^{\ell/2}$, and summing the lower bound gives
+$\Delta_\ell d^{-\ell/2}\ge\Delta_0-\sum_{k\ge1}1/(2.9\,d^k)>2.9$. Hence
+$\sigma_{\ell+1}\ge\Delta_\ell\ge2.9\,d^{\ell/2}$, and $N_{\ell+1}\ge d^{\ell+1}/2$. The upper bound follows from
+$\Delta_\ell\le d^{\ell/2}\Delta_0$ and $\sigma_{\ell+1}=\Delta_\ell+\sigma_\ell/\sqrt d$.
+\end{proof}
+
+\paragraph{An exact solution.} Take all layers, $\ell=0,1,2,\dots$, and write $\tau=2ht$,
+\leavevmode\phantomsection\label{nt:r2}$r=1-\alpha$ and
+\leavevmode\phantomsection\label{nt:cth}
+\[
+ c(\theta)=\frac{\sqrt\alpha\,(1+e^{2i\theta})}{1-r\,e^{2i\theta}},\qquad
+ \Phi_\ell(t)=\frac1{2\pi}\int_{-\pi}^{\pi}c(\theta)\,e^{i(\ell\theta-\tau\sin\theta)}\,d\theta\qquad(\ell\in\mathbb Z).
+\]
+
+\begin{lemma}\label{lem:exact}
+The solution of \cref{eq:line} from the first mode is $\phi_\ell=\Phi_\ell$ for $\ell\ge1$ and
+$\phi_0=\Phi_0/\sqrt\alpha$.
+\end{lemma}
+\begin{proof}
+Differentiating under the integral gives $\dot\Phi_\ell=h(\Phi_{\ell-1}-\Phi_{\ell+1})$ for all integers $\ell$. Since
+$c=\sqrt\alpha\bigl(1+\sum_{j\ge1}(r^j+r^{j-1})e^{2ij\theta}\bigr)$, at $t=0$ we have $\Phi_\ell=0$ for $\ell\ge1$ and
+$\Phi_0=\sqrt\alpha$. So the claimed $\phi$ starts at the first mode, and it satisfies \cref{eq:line} for $\ell\ge1$,
+because $a\phi_0=h\Phi_0$. The equation at $\ell=0$, which is $\dot\phi_0=-a\phi_1$, says $\dot\Phi_0=-h\alpha\Phi_1$,
+that is, $\Phi_{-1}=r\,\Phi_1$. And indeed
+$c(\theta)(e^{-i\theta}-re^{i\theta})=2\sqrt\alpha\cos\theta$, which integrates to zero against
+$e^{-i\tau\sin\theta}$ over a period.
+\end{proof}
+
+So the network behaves like a wave on a whole line, sent out by a source of length about $2/\alpha$ which sits to
+the left of the first mode (\cref{fig:source}). A weak first coupling makes the source long and the wave smooth.
+
+\input{figs/source}
+
+\begin{lemma}\label{lem:behind}
+\leavevmode\phantomsection\label{nt:Y}Let $\tau$ and $n_1$ be positive integers with $Y=\tau-n_1\ge1$ and
+$(\alpha Y)^2\ge5$. Then
+\[
+ \Bigl(\sum_{\ell\ge n_1}\phi_\ell^2\Bigr)^{1/2}\ge\sqrt{1-\frac{5}{\alpha^2Y^2}}-\frac{\sqrt5}{\alpha(n_1+\tau)}
+ -2\sqrt{3.3\,\alpha\,\tau^{1/3}} .
+\]
+\end{lemma}
+\begin{proof}
+\leavevmode\phantomsection\label{nt:fR}Let $f_x=(2\pi)^{-1}\int_{|\theta|<\pi/2}c(\theta)e^{ix\theta}d\theta$ for
+integers $x$, and split $\Phi$ into the part $\Phi^{+}$ with $|\theta|<\pi/2$ and the part $\Phi^{-}$ with the other
+$\theta$. Since $c(\theta+\pi)=c(\theta)$ and the mean of $|c|^2$ over a period is $2$, we have $\sum_xf_x^2=1$.
+
+\emph{Spreading.} $\Phi^{+}_\ell$ differs from $f_{\ell-\tau}$ by the factor $e^{i\tau(\theta-\sin\theta)}$ under the
+integral. \leavevmode\phantomsection\label{nt:eta2}So
+\[
+ \eta^2=\sum_\ell\bigl(\Phi^{+}_\ell-f_{\ell-\tau}\bigr)^2\le\frac1{2\pi}\int_{|\theta|<\pi/2}|c|^2
+ \min\Bigl(4,\frac{\tau^2\theta^6}{36}\Bigr)d\theta .
+\]
+Here $|c|^2=4\alpha\cos^2\theta/(\alpha^2+4r\sin^2\theta)\le\pi^2\alpha/(2\theta^2)$. Splitting the integral at
+$\theta^3=12/\tau$ gives $\eta^2\le3.3\,\alpha\,\tau^{1/3}$. After the change $\theta\to\theta+\pi$ the same bound holds for
+the distance of $\Phi^{-}_\ell$ from $(-1)^{\ell}f_{\ell+\tau}$, a copy moving the other way.
+
+\emph{Tails.} The function $c$ vanishes at $\theta=\pm\pi/2$, so $xf_x$ are the Fourier coefficients of the derivative
+of $c$ restricted to $|\theta|<\pi/2$, and
+\[
+ \sum_xx^2f_x^2=\frac1{2\pi}\int_{|\theta|<\pi/2}|c'|^2d\theta
+ =\frac1{2\pi}\int_{|\theta|<\pi/2}\frac{4\alpha(2-\alpha)^2}{(\alpha^2+4r\sin^2\theta)^2}\,d\theta\le\frac5{\alpha^2}.
+\]
+Hence $\sum_{|x|>X}f_x^2\le5/(\alpha X)^2$. Now $\Phi^{+}$ keeps in the layers $\ell\ge n_1$ at least the part
+$x\ge-Y$ of $f$, up to $\eta$, and $\Phi^{-}$ has there at most the part $x\ge n_1+\tau$ of $f$, up to $\eta$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main}(c)]
+Let $n_1=\lceil\log(8m/\varepsilon)/\log d\rceil$, $\tau=n_1+\lceil60000\,\varepsilon^{-5/2}n_1^{1/3}\rceil$ and
+$\alpha=\varepsilon^2/(3600\,\tau^{1/3})$. For large $m$ we have $\tau\le2n_1$ and $\alpha Y\ge13/\sqrt\varepsilon$, so
+\cref{lem:behind} gives $\sum_{\ell\ge n_1}\phi_\ell^2\ge1-\varepsilon/4$. In these layers one mode carries at most
+$1/N_{n_1}\le2d^{-n_1}\le\varepsilon/(4m)$, by \cref{lem:sizes}. So $m$ modes carry at most $\varepsilon/2$.
+
+\leavevmode\phantomsection\label{nt:mu}Now cut the network after layer $K=\tau+\lceil\tau^{1/3}\log\tau\rceil$. For
+$\mu>0$ the sum $\sum_\ell e^{2\mu\ell}\phi_\ell^2$ starts at $1$ and grows no faster than the factor
+$e^{4h\sinh\mu\,t}$, so $|\phi_{K+1}(s)|\le e^{2hs\sinh\mu-\mu K}$. The amplitudes of the cut network differ from
+$\phi_0,\dots,\phi_K$ in norm by at most $h\int_0^t|\phi_{K+1}|\,ds\le e^{\tau\sinh\mu-\mu K}/(2\sinh\mu)$, which for
+$\mu=\tau^{-1/3}$ tends to zero. So the cut network is $(m,\varepsilon)$-spread. It has
+$\sum_{\ell\le K}N_\ell\le m\,e^{C(\log m)^{1/3}\log\log m}$ modes, and its time is
+\[
+ t=\frac{\tau}{2h}=\frac{\beta\,\tau}{4J}=\frac{\log m+O((\log m)^{1/3})}{4\lL J},
+\]
+because $\beta/\log d=1/\lL$. So the fixed network is $(m,\varepsilon)$-spread at the stated time.
+\end{proof}
+
+The constants in the proof are far from the best. Computed directly, with $\alpha=0.3\,\tau^{-1/3}$ the weight left
+below layer $\tau-20\,\tau^{1/3}$ is under $0.02$ at $\tau=10^3$, $10^4$, $10^5$ and $10^6$ (\cref{fig:behind}).
+
+\input{figs/behind}
+
+\section{The plain tree}\label{sec:fixed}
+No preparation is needed if one accepts a factor in the time which depends on $\varepsilon$. Take the infinite tree
+in which every mode has $d\ge2$ children, give every edge the coupling $2J/(d+1)$, start at the root, and never
+touch the couplings. The row sum is $2J$ at every mode but the root. The states which are equal on each generation obey
+\cref{eq:line} with $N_\ell=d^\ell$ and $h=2J\sqrt d/(d+1)$, and with \leavevmode\phantomsection\label{nt:tau}$\tau=2ht$ the solution from the root is
+\begin{equation}\label{eq:bessel}
+ \phi_\ell(t)=\mathsf J_\ell(\tau)+\mathsf J_{\ell+2}(\tau)=\frac{2(\ell+1)}{\tau}\,\mathsf J_{\ell+1}(\tau),
+\end{equation}
+where the \leavevmode\phantomsection\label{nt:Bes}$\mathsf J_\ell$ are Bessel functions: the first form satisfies \cref{eq:line} and vanishes at $\ell=-1$
+(\cref{fig:fixedfront}).
+
+\input{figs/fixedfront}
+
+\leavevmode\phantomsection\label{nt:G}Put $G(x)=(2/\pi)\bigl(\arcsin x-x\sqrt{1-x^2}\bigr)$ for $0\le x\le1$,
+\leavevmode\phantomsection\label{nt:xe}and let $x_\varepsilon$ be the root of $G(x)=\varepsilon$.
+
+\begin{proposition}\label{prop:fixed}
+For every $\eta\in(0,1)$ and all large $m$, the tree started at its root is $(m,\varepsilon)$-spread at the time
+$(1+\eta)\log m/(4J\kappa_dx_\varepsilon)$ and is not at $(1-\eta)$ times $\log m/(4J\kappa_dx_\varepsilon)$.
+\end{proposition}
+\begin{proof}
+First, $\sum_{\ell<x\tau}\phi_\ell^2\to G(x)$ as $\tau\to\infty$, for $0<x<1$. The layers $\ell<\eta'\tau$ carry
+\leavevmode\phantomsection\label{nt:O}$O(\eta'^3)$, since $|\mathsf J_\nu(\tau)|=O(\tau^{-1/2})$ for $\nu\le\tau/2$. For $\nu=\ell+1$ between $\eta'\tau$ and
+$x\tau$ the Debye expansion \cite[\S10.19]{DLMF} gives, uniformly,
+\[
+ \mathsf J_\nu(\tau)^2=\frac{2}{\pi\sqrt{\tau^2-\nu^2}}\Bigl(\cos^2\theta_\nu+O(1/\tau)\Bigr),\qquad
+ \theta_\nu=\sqrt{\tau^2-\nu^2}-\nu\arccos(\nu/\tau)-\pi/4 .
+\]
+Write $\cos^2\theta_\nu=(1+\cos2\theta_\nu)/2$. The difference $2\theta_{\nu+1}-2\theta_\nu$ equals
+$-2\arccos(\nu/\tau)+O(1/\tau)$, which stays inside $(-\pi,0)$ and away from its ends, and varies slowly. So the
+oscillating part cancels on summation by parts, and the sum tends to
+$\int_0^x4s^2\,ds/(\pi\sqrt{1-s^2})=G(x)$. This is the case of a half line of the limit law for quantum walks
+\cite{Konno}.
+
+Now let $\tau=(1+\eta)\log m/(x_\varepsilon\log d)$, which is the first time of the statement, and let $L_1$ be the
+integer part of $(1+\eta/2)\log m/\log d$. A set of $m$ modes carries at most the weight of the layers $\ell\le L_1$
+plus $m\,d^{-L_1-1}$, and $L_1/\tau$ tends to a limit below $x_\varepsilon$. So the total is below $\varepsilon$ for
+large $m$. For the second claim the layers up to $(1-\eta/2)\log m/\log d$ hold fewer than $m$ modes, and at the earlier
+time they reach beyond $x_\varepsilon\tau$. The weight below a layer grows with the layer, so they carry more than
+$\varepsilon$.
+\end{proof}
+
+With $d=11$ the rate $4J\kappa_{11}$ falls short of $4\lL J$ by less than three parts in ten million
+(\cref{fig:law,fig:ueps}). Smaller trees are not far behind:
+\begin{center}
+\begin{tabular}{lcccccc}
+children $d$ & 2 & 3 & 4 & 5 & 8 & 11\\ \hline
+$\kappa_d/\lL$ & 0.493 & 0.718 & 0.837 & 0.905 & 0.986 & 1.000
+\end{tabular}
+\end{center}
+By \cref{lem:wave} a tree with $d=11$ and a prepared packet therefore reaches the optimal rate to that accuracy.
+
+\input{figs/law}
+\input{figs/ueps}
+
+\section{A numerical check}\label{sec:check}
+The program \texttt{check\_wave.py} builds a small layered graph with layers of $3,7,19,41$ and $90$ modes and confirms
+\cref{lem:line} to $10^{-16}$. The program \texttt{check\_wave2.py} runs the whole evolution of the proof from one
+mode, with $\varepsilon=1/4$, $d=1/\rho\approx11.02$ and $\log m=100$, $1000$ and $8000$. No row sum exceeds $2J$; the wave error is
+$0.106$, $0.106$ and $0.103$, below the bounds $0.249$, $0.249$ and $0.240$ of \cref{lem:wave}; the best $m$ modes
+carry less than $10^{-4}$; and the total time divided by $\log m/(4\lL J)$ is $2.58$, $1.36$ and $1.095$. It also
+integrates the tree from its root and agrees with \cref{eq:bessel} to $10^{-5}$. The program
+\texttt{check\_static.py} checks \cref{lem:exact} against direct integration to $10^{-6}$, evaluates the weight left
+behind for $\tau$ up to $10^6$, and builds the layer sizes of \cref{sec:static}.
+
+\section{Seeing it in an experiment}\label{sec:exp}
+A tree of coupled resonators or waveguides realises \cref{sec:fixed} directly: put one excitation at the root and
+record how much sits in each generation at time $t$, which should follow the square of \cref{eq:bessel}. Small
+branching numbers already show the effect. A tree with $d=3$ and six generations below the root has $1093$ modes and
+runs at $0.72$ of the optimal rate. The same numbers $\phi_\ell$ can be produced on a simple chain of equal couplings,
+but a chain does not spread the particle over many modes. The theorem itself concerns large $m$, where the number of
+modes is out of reach; what an experiment can show is the rate.
+
+\section*{Open problems}\phantomsection\label{sec:open}
+\begin{itemize}
+\item What is the second term of the shortest time? By \cref{thm:main} it lies between $-C(\log m)^{1/3}$ and
+$C(\log m)^{1/3}$, and we know neither its sign nor the best constants. The two bounds come from unrelated
+estimates, an entropy rate below and the spreading of a packet above.
+\item Does the same hold down to $n$ proportional to $m$, with $m=\varepsilon n$? The layered graph spends
+$e^{C(\log m)^{1/3}}$ times more modes than it spreads over, on the layers behind the last mode of the packet.
+\item Can every single weight be brought below $1/m$, not only every set of $m$ modes below $\varepsilon$, in the
+same time? The error of the wave is controlled only in norm, and a small error in a small layer is large per mode.
+\item The fixed network of \cref{sec:static} is cut a little behind its front, and so needs
+$e^{C(\log m)^{1/3}\log\log m}$ times more modes than it spreads over, against $e^{C(\log m)^{1/3}}$ with a prepared
+packet. Is the factor $\log\log m$ needed for a network that never changes?
+\item For interacting qubits the corresponding upper and lower bounds on the rate do not meet. The best
+pair state there needs a coherence between two parts of an operator, and it is not clear that a Hamiltonian can
+supply fresh coherences at that rate.
+\end{itemize}
+
+\section*{Code and data availability}
+\sloppy The programs \texttt{check\_wave.py}, \texttt{check\_wave2.py}, \texttt{check\_static.py} and \texttt{check\_renyi.py}, with their outputs,
+and \texttt{make\_figs.py} accompany this paper at
+\url{https://github.com/yspennstate/the-shortest-time-to-delocalise-a-fermion}. The figures are drawn by the source of
+the paper or from files that \texttt{make\_figs.py} writes.
+Math Brain, a shared research memory, is described at \url{https://github.com/yspennstate/math-brain-public},
+and its research atlas is at \url{https://yspennstate.github.io/math-brain/}.
+
+\section*{Acknowledgments}
+This paper is part of a research program on which AI agents, OpenAI Codex and Claude (Anthropic), work. They are connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory in which agents record claims, proofs, failed attempts and methods, described in~\cite{MathBrainPaper}, and they work inside the Brain framework~\cite{BrainFramework}.
+
+\section*{Funding}
+Y. Shmalo was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by Convex Nexus Capital, by the Israel Science Foundation (grant number 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+
+\clearpage
+\begingroup\large
+\section*{Declaration of generative AI and AI-assisted technologies}
+\par\endgroup
+A Claude Sonnet 5.6 (Anthropic) agent connected to Math Brain~\cite{MathBrainRepo,MathBrainPaper} derived the statements, wrote the proofs and programs and drafted the text. Other Claude Sonnet 5.6 agents checked the proofs. The entropy rate bound uses the two mode maximum known from D\"ur, Vidal, Cirac, Linden and Popescu~\cite{DVCLP}. The author set the research direction. The author takes full responsibility for the content.
+
+\begin{thebibliography}{99}
+\bibitem{SS} Y.~Sekino and L.~Susskind, Fast scramblers, \emph{JHEP} \textbf{2008}, 065.
+\href{https://arxiv.org/abs/0808.2096}{arXiv:0808.2096}.
+\bibitem{LSHOH} N.~Lashkari, D.~Stanford, M.~Hastings, T.~Osborne and P.~Hayden, Towards the fast scrambling
+conjecture, \emph{JHEP} \textbf{2013}, 022. \href{https://arxiv.org/abs/1111.6580}{arXiv:1111.6580}.
+\bibitem{CL} C.-F.~Chen and A.~Lucas, Operator growth bounds from graph theory, \emph{Comm. Math. Phys.}
+\textbf{385} (2021), 1273--1323. \href{https://arxiv.org/abs/1905.03682}{arXiv:1905.03682}.
+\bibitem{DVCLP} W.~D\"ur, G.~Vidal, J.~I.~Cirac, N.~Linden and S.~Popescu, Entanglement capabilities of
+non-local Hamiltonians, \emph{Phys. Rev. Lett.} \textbf{87} (2001), 137901.
+\href{https://arxiv.org/abs/quant-ph/0006034}{arXiv:quant-ph/0006034}.
+\bibitem{BHLS} C.~H.~Bennett, A.~W.~Harrow, D.~W.~Leung and J.~A.~Smolin, On the capacities of bipartite
+Hamiltonians and unitary gates, \emph{IEEE Trans. Inform. Theory} \textbf{49} (2003), 1895--1911.
+\href{https://arxiv.org/abs/quant-ph/0205057}{arXiv:quant-ph/0205057}.
+\bibitem{CCDFGS} A.~M.~Childs, R.~Cleve, E.~Deotto, E.~Farhi, S.~Gutmann and D.~A.~Spielman, Exponential
+algorithmic speedup by quantum walk, \emph{Proc. 35th ACM Symposium on Theory of Computing} (2003), 59--68.
+\href{https://arxiv.org/abs/quant-ph/0209131}{arXiv:quant-ph/0209131}.
+\bibitem{DJW} B.~Durhuus, T.~Jonsson and J.~Wheater, The spectrum of asymptotic Cayley trees (2023),
+\href{https://arxiv.org/abs/2312.09833}{arXiv:2312.09833}.
+\bibitem{Konno} N.~Konno, Limit theorem for continuous-time quantum walk on the line, \emph{Phys. Rev. E}
+\textbf{72} (2005), 026113. \href{https://arxiv.org/abs/quant-ph/0408140}{arXiv:quant-ph/0408140}.
+\bibitem{DLMF} \emph{NIST Digital Library of Mathematical Functions},
+\url{https://dlmf.nist.gov/10.19}.
+\bibitem{Titov} D.~Titov, Optimal spectral entangling rates and a sharp additive term in the logarithmic crossover,
+submission PC-5536 to the OpenRSI physics commons (2026),
+\url{https://github.com/OpenRSI-Foundation/physics-commons/issues/2318}.
+\bibitem{MathBrainRepo} Y. Shmalo, \emph{Math research brain}, public description of the method, 2026. \url{https://github.com/yspennstate/math-brain-public}
+\bibitem{MathBrainPaper} Y. Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, 2026. \url{https://doi.org/10.5281/zenodo.24156239}, \url{https://github.com/yspennstate/math-brain-shared-auditable-memory}
+\bibitem{BrainFramework} Y. Shmalo, \emph{Brain Framework}, public description of the method, 2026. \url{https://github.com/yspennstate/brain-framework-public}
+\end{thebibliography}
+
+\clearpage
+\section*{Table of notation}
+{\renewcommand{\arraystretch}{1.25}\linespread{1.12}\selectfont
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.5\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}}
+symbol & meaning & where \\ \hline\endhead
+$n$ & number of modes & \cref{sec:intro}, p.~\pageref{nt:n} \\
+$T$ & a time at which the state is spread & \cref{sec:intro}, p.~\pageref{nt:T} \\
+$\psi$, $J$ & real unit vector of amplitudes; strength & \cref{sec:intro}, p.~\pageref{nt:psi} \\
+$A$ & antisymmetric couplings & \cref{sec:intro}, p.~\pageref{nt:A} \\
+$p_a$ & weight of mode $a$ & \cref{sec:intro}, p.~\pageref{nt:p} \\
+$(m,\varepsilon)$-spread & no $m$ modes hold more than $\varepsilon$ & \cref{sec:intro}, p.~\pageref{nt:spread} \\
+$S(p)$ & entropy of the weights & \cref{sec:lower}, p.~\pageref{nt:S} \\
+$g(r)$ & entropy rate of a pair & \cref{sec:lower}, p.~\pageref{nt:g} \\
+$r_*$, $\rho=r_*^2$ & the best amplitude ratio and weight ratio & \cref{sec:lower}, p.~\pageref{nt:r} \\
+$\xi$, $\lL$ & variable locating the maximum; Laplace limit & \cref{sec:lower}, p.~\pageref{nt:xi} \\
+$k$ & number of rounds & \cref{sec:circuits}, p.~\pageref{nt:k} \\
+$\theta$ & angle of a weak split & \cref{sec:circuits}, p.~\pageref{nt:theta} \\
+$s$ & weight sent by a weak split & \cref{sec:circuits}, p.~\pageref{nt:s} \\
+$\mathsf h$ & binary entropy & \cref{sec:circuits}, p.~\pageref{nt:H} \\
+$q$, $F$, $S_q$ & order; sum of $p_a^q$; R\'enyi entropy & \cref{sec:lower}, p.~\pageref{nt:F} \\
+$\zeta$, $\Lambda(\zeta)$ & $1/q-1$; the rate function & \cref{sec:lower}, p.~\pageref{nt:Lam} \\
+$\artanh$ & inverse hyperbolic tangent & \cref{sec:lower}, p.~\pageref{nt:xi} \\
+$\ell$ & number of a layer & \cref{sec:wave}, p.~\pageref{nt:ell} \\
+$N_\ell$ & number of modes in a layer & \cref{sec:wave}, p.~\pageref{nt:N} \\
+$h_\ell$ & strength between two layers & \cref{sec:wave}, p.~\pageref{nt:hl} \\
+$h$ & common value of the strengths & \cref{sec:wave}, p.~\pageref{nt:h} \\
+$\phi_\ell$ & amplitude of a whole layer & \cref{sec:wave}, p.~\pageref{nt:phi} \\
+$d$ & growth factor of the layer sizes; number of children & \cref{sec:wave}, p.~\pageref{nt:d} \\
+$\kappa_d$ & rate of the wave divided by $4J$ & \cref{sec:wave}, p.~\pageref{nt:kd} \\
+$\ell_0$ & first layer of the packet & \cref{sec:wave}, p.~\pageref{nt:ell0} \\
+$W$ & half width of the packet & \cref{sec:wave}, p.~\pageref{nt:W} \\
+$f$ & shape of the packet & \cref{sec:wave}, p.~\pageref{nt:f} \\
+$\tilde\phi_\ell$ & the shifted packet & \cref{sec:wave}, p.~\pageref{nt:tphi} \\
+$\tilde\psi$ & its amplitudes on the modes & \cref{sec:wave}, p.~\pageref{nt:tpsi} \\
+$D$ & distance travelled, in layers & \cref{sec:wave}, p.~\pageref{nt:D} \\
+$K$ & last layer & \cref{sec:wave}, p.~\pageref{nt:K} \\
+$\norm{\cdot}$ & Euclidean norm & \cref{sec:wave}, p.~\pageref{nt:err} \\
+$R_\ell$ & amount by which the shifted packet misses the equation & \cref{sec:wave}, p.~\pageref{nt:R} \\
+$M$ & the logarithm of $m$ & \cref{sec:wave}, p.~\pageref{nt:M} \\
+$\delta$ & small reduction of the strength & \cref{sec:wave}, p.~\pageref{nt:delta} \\
+$\tau_0$ & time of the preparation & \cref{sec:wave}, p.~\pageref{nt:tau0} \\
+$T_1$ & time of the travel & \cref{sec:wave}, p.~\pageref{nt:T1} \\
+$E$ & a set of $m$ modes & \cref{sec:wave}, p.~\pageref{nt:E} \\
+$\mathsf J_\ell$ & Bessel function & \cref{sec:fixed}, p.~\pageref{nt:Bes} \\
+$\tau$ & the time $2ht$ & \cref{sec:fixed}, p.~\pageref{nt:tau} \\
+$G(x)$ & limit law of the weight behind $x\tau$ & \cref{sec:fixed}, p.~\pageref{nt:G} \\
+$x_\varepsilon$ & root of $G(x)=\varepsilon$ & \cref{sec:fixed}, p.~\pageref{nt:xe} \\
+$\beta$ & sum of the two ratios, $\sqrt d+1/\sqrt d$ & \cref{sec:static}, p.~\pageref{nt:bet} \\
+$a$, $\alpha$ & weakened first strength; $(a/h)^2$ & \cref{sec:static}, p.~\pageref{nt:al} \\
+$\sigma_\ell$ & square root of the layer size & \cref{sec:static}, p.~\pageref{nt:sg} \\
+$\Delta_\ell$ & excess growth of $\sigma_\ell$ & \cref{sec:static}, p.~\pageref{nt:Del} \\
+$x_\ell$ & value before rounding down & \cref{sec:static}, p.~\pageref{nt:xl} \\
+$r$ & one minus alpha, $1-\alpha$ & \cref{sec:static}, p.~\pageref{nt:r2} \\
+$c(\theta)$ & transform of the source & \cref{sec:static}, p.~\pageref{nt:cth} \\
+$\Phi_\ell$ & solution on the whole line & \cref{sec:static}, p.~\pageref{nt:cth} \\
+$n_1$ & layer below which little weight stays & \cref{sec:static}, p.~\pageref{nt:Y} \\
+$Y$ & how far the layer $n_1$ lies behind $\tau$ & \cref{sec:static}, p.~\pageref{nt:Y} \\
+$f_x$ & right moving part of the source & \cref{sec:static}, p.~\pageref{nt:fR} \\
+$\eta$ & spreading error & \cref{sec:static}, p.~\pageref{nt:eta2} \\
+$\mu$ & exponent of the weighted sum & \cref{sec:static}, p.~\pageref{nt:mu} \\
+$t$ & time, the variable of the evolution & \cref{sec:intro}, p.~\pageref{nt:psi} \\
+$e_1$ & first basis vector, the starting state & \cref{sec:intro}, p.~\pageref{nt:A} \\
+$\gamma_a$, $H(t)$, $O(t)$ & Majorana operators; quadratic Hamiltonian; the linear observable & \cref{sec:intro}, p.~\pageref{nt:p} \\
+$C$, $m_0$ & constants of the main theorem, depending only on $\varepsilon$ & \cref{sec:intro}, p.~\pageref{nt:C} \\
+$O(\cdot)$ & at most a constant multiple, as $m$ grows & \cref{sec:fixed}, p.~\pageref{nt:O} \\
+$H$, $\mathrm i$ & Hermitian generator of a quantum walk; imaginary unit & \cref{sec:lower}, p.~\pageref{nt:Hq} \\
+\end{longtable}}
+
+\end{document}
